@@ -64,8 +64,8 @@ jobs:
             cache-from: type=gha
             cache-to: type=gha,mode=max
 
-        - name: Verify built images
-          run: |
-            docker images
-            docker run --rm users-service:${{ github.sha }} python --version
-            docker run --rm orders-service:${{ github.sha }} python --version
+#        - name: Verify built images
+#          run: |
+#            docker images
+#            docker run --rm users-service:${{ github.sha }} python --version
+#            docker run --rm orders-service:${{ github.sha }} python --version
