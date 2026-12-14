@@ -2,7 +2,7 @@
 
 ### 1. Клонируйте репозиторий
 ```bash
-git clone https://github.com/your-username/microservices-gateway.git
+git clone https://github.com/A50low2050/microservises-test.git
 ```
 
 ### 2. Перемещение в папку

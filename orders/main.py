@@ -1,5 +1,6 @@
 from typing import Any
-from fastapi import FastAPI, APIRouter
+
+from fastapi import APIRouter, FastAPI
 
 app = FastAPI(title="Orders Service")
 router = APIRouter()

@@ -26,12 +26,15 @@ jobs:
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install black flake8 mypy
           pip install -r requirements.txt
 
-      - name: Run pre-commit hooks
+      - name: Check code formatting with Ruff
         run: |
-            pre-commit run --all-files
+          ruff format --check .
+
+      - name: Lint code with Ruff
+        run: |
+          ruff check .
 
   build-images:
       name: Build Docker Images
@@ -63,9 +66,3 @@ jobs:
             tags: orders-service:${{ github.sha }}
             cache-from: type=gha
             cache-to: type=gha,mode=max
-
-#        - name: Verify built images
-#          run: |
-#            docker images
-#            docker run --rm users-service:${{ github.sha }} python --version
-#            docker run --rm orders-service:${{ github.sha }} python --version
