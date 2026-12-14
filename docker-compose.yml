@@ -1,4 +1,21 @@
 services:
+  db:
+    image: postgres:17-alpine
+    container_name: postgres_db
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - microservices_net
+
   nginx:
     image: nginx:1.25-alpine
     container_name: api_gateway
@@ -19,15 +36,20 @@ services:
       context: .
       dockerfile: users/Dockerfile
     container_name: users_service
+    env_file:
+      - .env
     environment:
       - PORT=${USERS_PORT}
     expose:
       - "${USERS_PORT}"
     healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:$${PORT}/api/v1/users/health"]
+      test: ["CMD-SHELL", "curl -f http://localhost:$${PORT}/api/v2/users/health"]
       interval: 10s
       timeout: 5s
       retries: 3
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
       - microservices_net
 
@@ -36,6 +58,8 @@ services:
       context: .
       dockerfile: orders/Dockerfile
     container_name: orders_service
+    env_file:
+      - .env
     environment:
       - PORT=${ORDERS_PORT}
     expose:
@@ -45,8 +69,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 3
+    depends_on:
+      db:
+        condition: service_healthy
     networks:
       - microservices_net
+
+volumes:
+  postgres_data:
 
 networks:
   microservices_net:

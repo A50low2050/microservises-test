@@ -1,3 +1,5 @@
+from collections.abc import AsyncGenerator
+
 import pytest
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
@@ -20,7 +22,7 @@ def orders_app_instance() -> FastAPI:
 
 
 @pytest.fixture
-async def users_client(users_app_instance: FastAPI) -> AsyncClient:
+async def users_client(users_app_instance: FastAPI) -> AsyncGenerator[AsyncClient, None]:
     transport = ASGITransport(app=users_app_instance)
     async with AsyncClient(
         transport=transport, base_url=f"http://test{USERS_API_PREFIX}"
@@ -29,7 +31,7 @@ async def users_client(users_app_instance: FastAPI) -> AsyncClient:
 
 
 @pytest.fixture
-async def orders_client(orders_app_instance: FastAPI) -> AsyncClient:
+async def orders_client(orders_app_instance: FastAPI) -> AsyncGenerator[AsyncClient, None]:
     transport = ASGITransport(app=orders_app_instance)
     async with AsyncClient(
         transport=transport, base_url=f"http://test{ORDERS_API_PREFIX}"

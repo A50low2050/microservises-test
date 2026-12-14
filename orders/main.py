@@ -1,8 +1,20 @@
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from typing import Any
 
 from fastapi import APIRouter, FastAPI
 
-app = FastAPI(title="Orders Service")
+from db.database import engine, init_db
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    await init_db()
+    yield
+    await engine.dispose()
+
+
+app = FastAPI(title="Orders Service", lifespan=lifespan)
 router = APIRouter()
 
 
