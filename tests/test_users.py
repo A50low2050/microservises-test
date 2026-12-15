@@ -11,6 +11,7 @@ from db.models import User
 from users.api.depends import get_user_service
 from users.main import app as users_app
 from users.repo import UserRepository
+from users.schemas.user import UserCreate
 from users.service import UserService
 
 API_PREFIX = "/api/v2/users"
@@ -99,6 +100,17 @@ async def create_user(client: AsyncClient, faker: Faker) -> dict[str, Any]:
     )
     assert response.status_code == 201
     return cast(dict[str, Any], response.json())
+
+
+class TestUserSchemas:
+    """Модульные тесты схем пользователей."""
+
+    def test_email_normalization(self, faker: Faker) -> None:
+        raw_email = faker.email().upper()
+
+        user = UserCreate(name=faker.name(), email=raw_email)
+
+        assert user.email == raw_email.lower()
 
 
 class TestUsersService:
@@ -222,7 +234,8 @@ class TestUsersService:
 
         response = await users_api_client.delete(f"/{created_user['id']}")
 
-        assert response.status_code == 204
+        assert response.status_code == 200
+        assert response.json()["message"] == "Пользователь успешно удалён"
         assert UUID(created_user["id"]) not in fake_repo.users
         get_response = await users_api_client.get(f"/{created_user['id']}")
         assert get_response.status_code == 404
@@ -242,3 +255,54 @@ class TestUsersService:
         )
 
         assert response.status_code == 422
+        detail = response.json()["detail"]
+        assert isinstance(detail, str)
+        assert "name" in detail
+        assert "email" in detail
+        assert "невалидный email" in detail
+
+    async def test_create_user_missing_required_field(
+        self,
+        users_api_client: AsyncClient,
+        faker: Faker,
+    ) -> None:
+        response = await users_api_client.post(
+            "/",
+            json={"name": faker.name()},
+        )
+
+        assert response.status_code == 422
+        detail = response.json()["detail"]
+        assert isinstance(detail, str)
+        assert "email" in detail
+        assert "обязательно" in detail
+
+    async def test_create_user_invalid_email(
+        self,
+        users_api_client: AsyncClient,
+        faker: Faker,
+    ) -> None:
+        response = await users_api_client.post(
+            "/",
+            json={"name": faker.name(), "email": "not-an-email"},
+        )
+
+        assert response.status_code == 422
+        detail = response.json()["detail"]
+        assert isinstance(detail, str)
+        assert "email" in detail
+        assert "невалидный email" in detail
+
+    async def test_put_method_not_allowed(
+        self,
+        users_api_client: AsyncClient,
+        faker: Faker,
+    ) -> None:
+        created_user = await create_user(users_api_client, faker)
+
+        response = await users_api_client.put(
+            f"/{created_user['id']}",
+            json={"name": faker.name()},
+        )
+
+        assert response.status_code == 405

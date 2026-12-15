@@ -4,7 +4,7 @@ from fastapi import APIRouter, status
 
 from db.models import User
 from users.api.depends import UserServiceDep
-from users.schemas.user import UserCreate, UserRead, UserUpdate
+from users.schemas.user import UserCreate, UserDeleteResponse, UserRead, UserUpdate
 
 router = APIRouter(tags=["users"])
 
@@ -34,6 +34,11 @@ async def update_user(user_id: UUID, payload: UserUpdate, service: UserServiceDe
     return await service.update_user(user_id, payload)
 
 
-@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_user(user_id: UUID, service: UserServiceDep) -> None:
+@router.delete(
+    "/{user_id}",
+    response_model=UserDeleteResponse,
+    status_code=status.HTTP_200_OK,
+)
+async def delete_user(user_id: UUID, service: UserServiceDep) -> UserDeleteResponse:
     await service.delete_user(user_id)
+    return UserDeleteResponse(message="Пользователь успешно удалён")

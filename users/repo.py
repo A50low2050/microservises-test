@@ -33,7 +33,7 @@ class UserRepository:
     async def get_by_email(self, email: str) -> User | None:
         statement = select(User).where(User.email == email.lower())
         result = await self.session.execute(statement)
-        return cast(User | None, result)
+        return cast(User | None, result.scalar_one_or_none())
 
     async def get_all(self) -> list[User]:
         statement = select(User).order_by(User.created_at)

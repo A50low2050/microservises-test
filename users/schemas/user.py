@@ -58,3 +58,7 @@ class UserRead(BaseModel):
     email: str
     is_active: bool
     created_at: datetime
+
+
+class UserDeleteResponse(BaseModel):
+    message: str
