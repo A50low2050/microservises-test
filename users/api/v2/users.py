@@ -1,20 +1,39 @@
-from typing import Any
+from uuid import UUID
 
-from fastapi import APIRouter
+from fastapi import APIRouter, status
 
-router = APIRouter()
+from db.models import User
+from users.api.depends import UserServiceDep
+from users.schemas.user import UserCreate, UserRead, UserUpdate
+
+router = APIRouter(tags=["users"])
 
 
 @router.get("/health")
-async def health_check() -> dict[str, Any]:
+async def health_check() -> dict[str, str]:
     return {"status": "users_service is healthy"}
 
 
-@router.get("/{user_id}")
-async def get_user(user_id: int) -> dict[str, Any]:
-    return {"service": "users", "user_id": user_id, "name": "Egor"}
+@router.post("/", response_model=UserRead, status_code=status.HTTP_201_CREATED)
+async def create_user(payload: UserCreate, service: UserServiceDep) -> User:
+    return await service.create_user(payload)
 
 
-@router.get("/")
-async def get_users() -> dict[str, Any]:
-    return {"service": "users", "data": ["user1", "user2"]}
+@router.get("/", response_model=list[UserRead])
+async def get_users(service: UserServiceDep) -> list[User]:
+    return await service.get_users()
+
+
+@router.get("/{user_id}", response_model=UserRead)
+async def get_user(user_id: UUID, service: UserServiceDep) -> User:
+    return await service.get_user(user_id)
+
+
+@router.patch("/{user_id}", response_model=UserRead)
+async def update_user(user_id: UUID, payload: UserUpdate, service: UserServiceDep) -> User:
+    return await service.update_user(user_id, payload)
+
+
+@router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_user(user_id: UUID, service: UserServiceDep) -> None:
+    await service.delete_user(user_id)

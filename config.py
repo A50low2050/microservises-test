@@ -17,7 +17,7 @@ class PostgresSettings(BaseSettings):
 
     user: str = "postgres"
     password: str = "postgres"
-    host: str = "postgres"
+    host: str = "db"
     port: int = 5432
     db: str = "reports"
 
